@@ -1,0 +1,78 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "nota": "5 plantillas firmadas (P08). Solo se ejecutan plantillas firmadas; nunca SQL libre ni texto generado por IA."
+  },
+  "templates": [
+    {
+      "id": "TPL-01",
+      "name": "Restaurar estadísticas anteriores (Oracle)",
+      "target_layer": "Oracle DB",
+      "accounting_effect": false,
+      "estimated_minutes": 6,
+      "owner": "DBA de Guardia",
+      "signed": true,
+      "signature_sha256": "a41b9e82f0c3d11294b0067a8e11d5c2f90ab3312e4790cc11524a88991d4401",
+      "pre_sql": "-- 00_pre.sql (CONFIRMAR_VERSION)\nSELECT table_name, last_analyzed, num_rows\nFROM   dba_tab_statistics\nWHERE  owner = :esquema AND table_name IN ('ACTB_DAILY_LOG', 'CLTB_ACCOUNT_APPS_MASTER');",
+      "change_sql": "-- 01_cambio.sql (CONFIRMAR_VERSION)\nBEGIN\n  DBMS_STATS.RESTORE_TABLE_STATS(\n    ownname => :esquema,\n    tabname => :tabla,\n    as_of_timestamp => :timestamp_estable,\n    force => TRUE\n  );\nEND;",
+      "post_sql": "-- 02_post.sql (CONFIRMAR_VERSION)\nSELECT sql_id, plan_hash_value, elapsed_time/1000 AS ms\nFROM   v$sql WHERE sql_id = :sql_id;",
+      "rollback_sql": "-- 99_reversa.sql (CONFIRMAR_VERSION)\nBEGIN\n  DBMS_STATS.RESTORE_TABLE_STATS(\n    ownname => :esquema,\n    tabname => :tabla,\n    as_of_timestamp => :timestamp_previo_cambio,\n    force => TRUE\n  );\nEND;"
+    },
+    {
+      "id": "TPL-02",
+      "name": "Ampliar espacio en tablespace crítico",
+      "target_layer": "Oracle DB",
+      "accounting_effect": false,
+      "estimated_minutes": 8,
+      "owner": "DBA de Guardia",
+      "signed": true,
+      "signature_sha256": "b91d2f44c8e7a00192b3341f6c88a77e12d4500f889a2122c7b6e3310d8a5502",
+      "pre_sql": "-- 00_pre.sql (CONFIRMAR_VERSION)\nSELECT tablespace_name, ROUND(free_mb, 2) AS libre_mb\nFROM   dba_tablespace_usage_metrics WHERE tablespace_name = :tbs;",
+      "change_sql": "-- 01_cambio.sql (CONFIRMAR_VERSION)\nALTER TABLESPACE :tbs ADD DATAFILE SIZE 4G AUTOEXTEND ON NEXT 512M MAXSIZE 32G;",
+      "post_sql": "-- 02_post.sql (CONFIRMAR_VERSION)\nSELECT tablespace_name, ROUND(used_percent, 2) AS uso_pct\nFROM   dba_tablespace_usage_metrics WHERE tablespace_name = :tbs;",
+      "rollback_sql": "-- 99_reversa.sql (CONFIRMAR_VERSION)\n-- Solo si el datafile está vacío (ninguna extensión asignada)\nALTER TABLESPACE :tbs DROP DATAFILE :nuevo_datafile;"
+    },
+    {
+      "id": "TPL-03",
+      "name": "Liberar bloqueo identificado (enqueue TX)",
+      "target_layer": "Oracle DB",
+      "accounting_effect": false,
+      "estimated_minutes": 5,
+      "owner": "DBA de Guardia",
+      "signed": true,
+      "signature_sha256": "c2f88103a7d1e44590b11234e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d03",
+      "pre_sql": "-- 00_pre.sql (CONFIRMAR_VERSION)\nSELECT sid, serial#, username, event, seconds_in_wait, blocking_session\nFROM   v$session WHERE sid = :blocking_sid;",
+      "change_sql": "-- 01_cambio.sql (CONFIRMAR_VERSION)\n-- Requiere validar que no sea una sesión activa de GL/contabilidad\nALTER SYSTEM KILL SESSION ':blocking_sid,:blocking_serial' IMMEDIATE;",
+      "post_sql": "-- 02_post.sql (CONFIRMAR_VERSION)\nSELECT COUNT(*) AS bloqueos_activos\nFROM   v$session WHERE blocking_session = :blocking_sid;",
+      "rollback_sql": "-- 99_reversa.sql (CONFIRMAR_VERSION)\n-- Una sesión terminada hace rollback automático en Oracle; verificar consistencia en ACTB_DAILY_LOG."
+    },
+    {
+      "id": "TPL-04",
+      "name": "Reiniciar servicio de batch (Flexcube)",
+      "target_layer": "Flexcube App",
+      "accounting_effect": false,
+      "estimated_minutes": 7,
+      "owner": "Operador de Guardia",
+      "signed": true,
+      "signature_sha256": "d30e9911b4c2f55601a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f704",
+      "pre_sql": "-- 00_pre.sql (CONFIRMAR_VERSION)\nSELECT branch_code, eoc_status, stage_code FROM aetb_eoc_branches WHERE eoc_status = 'W';",
+      "change_sql": "-- 01_cambio.sql (Acción del producto AESBRMTR, sin SQL directo)\n-- Ejecutar reinicio controlado del managed server de batch desde consola autorizada.",
+      "post_sql": "-- 02_post.sql (CONFIRMAR_VERSION)\nSELECT branch_code, eoc_status, last_updated FROM aetb_eoc_branches WHERE eoc_status IN ('R', 'C');",
+      "rollback_sql": "-- 99_reversa.sql\n-- Detener managed server y escalar al líder funcional si el estado no vuelve a 'R'."
+    },
+    {
+      "id": "TPL-05",
+      "name": "Reintentar programa por opción del producto (AESBRMTR)",
+      "target_layer": "Contabilidad GL / Batch",
+      "accounting_effect": true,
+      "estimated_minutes": 18,
+      "owner": "Líder Funcional + Responsable Contable",
+      "signed": true,
+      "signature_sha256": "e41fa022c5d3066712b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f70805",
+      "pre_sql": "-- 00_pre.sql (CONFIRMAR_VERSION)\n-- Verificar certificado SEGURO vigente (<10 min) y cuadre en 0.00 COP\nSELECT trn_ref_no, SUM(CASE drcr_ind WHEN 'D' THEN lcy_amount ELSE -lcy_amount END) AS diff\nFROM   actb_daily_log WHERE trn_dt = :fecha_contable\nGROUP BY trn_ref_no HAVING SUM(CASE drcr_ind WHEN 'D' THEN lcy_amount ELSE -lcy_amount END) <> 0;",
+      "change_sql": "-- 01_cambio.sql (Opción estándar de Flexcube AESBRMTR)\n-- Reintentar programa únicamente si requiere_doble_firma == cumplida.",
+      "post_sql": "-- 02_post.sql (CONFIRMAR_VERSION)\n-- Repetir cuadre completo de débitos vs créditos y contratos sin asiento.",
+      "rollback_sql": "-- 99_reversa.sql\n-- Bloquear avance de fecha STTM_DATES, congelar batch y activar mesa contable."
+    }
+  ]
+}

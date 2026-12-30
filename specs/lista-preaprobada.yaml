@@ -1,0 +1,8 @@
+# Lista de acciones preaprobadas para ejecución automática (P09)
+# Regla de gobierno (Sec. 1 y P08): esta lista EMPIEZA VACÍA.
+# Solo se agregan acciones después de firma formal de Riesgos, Contabilidad y Operaciones.
+version: "1.0"
+estado: "activa"
+modo_global: "solo_lectura"
+politica_por_defecto: "requiere_aprobacion_humana"
+acciones: []

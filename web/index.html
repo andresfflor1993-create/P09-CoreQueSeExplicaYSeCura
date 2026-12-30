@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>P09 · Core que se explica y se cura</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra lateral izquierda (#001326) -->
+    <aside class="sidebar" aria-label="Navegación principal">
+      <div class="brand">
+        <span class="brand-mark">P09</span>
+        <span class="brand-plus" aria-hidden="true">+</span>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="apertura">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Apertura</span>
+        </button>
+        <button class="nav-item" data-view="diagnostico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+          <span>Diagnóstico</span>
+        </button>
+        <button class="nav-item" data-view="cuadre">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>
+          <span>Cuadre</span>
+        </button>
+        <button class="nav-item" data-view="correcciones">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg>
+          <span>Correcciones</span>
+        </button>
+        <button class="nav-item" data-view="aprobaciones">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          <span>Aprobaciones</span>
+        </button>
+        <button class="nav-item" data-view="fichas">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span>Fichas</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="kill-indicator" id="sidebarKillIndicator">
+          <span class="dot"></span>
+          <span id="sidebarKillLabel">Modo asistido</span>
+        </div>
+        <div class="sidebar-meta">P09 v0.1 · Datos sintéticos</div>
+      </div>
+    </aside>
+
+    <!-- Lienzo principal -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="eyebrow">P09 · CORE QUE SE EXPLICA Y SE CURA</span>
+        </div>
+        <div class="topbar-right">
+          <label class="scenario-label" for="scenarioSelect">Escenario</label>
+          <select id="scenarioSelect" class="select-control" aria-label="Seleccionar escenario de cierre"></select>
+          <button id="killSwitchBtn" class="btn-outline btn-danger-outline" type="button">
+            Solo lectura: OFF
+          </button>
+        </div>
+      </header>
+
+      <div id="killBanner" class="kill-banner hidden" role="alert">
+        <strong>Interruptor de emergencia activo:</strong> Todo el sistema opera en solo lectura. Ninguna acción puede ejecutarse.
+      </div>
+
+      <!-- VISTA 1: APERTURA & MAPA -->
+      <section class="view active" id="view-apertura">
+        <div class="hero-row">
+          <div>
+            <h1 class="hero-title">¿Abrimos a tiempo?</h1>
+            <div class="hero-metrics">
+              <span class="hero-clock" id="expectedOpening">--:--</span>
+              <span class="pill" id="marginBadge">-- min</span>
+              <span class="pill pill-stage" id="stageBadge">Cargando…</span>
+            </div>
+            <p class="hero-sub" id="heroSummary">Evaluando escenario determinístico…</p>
+          </div>
+          <div class="hero-actions">
+            <button id="btnGoDiagnose" class="btn-primary" type="button">Resolver incidencia</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="section-tag">MAPA DEL CIERRE NOCTURNO (6 ETAPAS)</span>
+            <span class="mono-meta" id="certHashMeta">Certificado SHA-256: —</span>
+          </div>
+          <div id="stageFlowContainer" class="stage-flow" aria-label="Mapa del cierre nocturno"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="section-tag" id="decisionTitle">MATRIZ DE DECISIÓN</span>
+            <span class="pill pill-neutral" id="certVerdictPill">—</span>
+          </div>
+          <div id="decisionMatrix" class="decision-grid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="section-tag">EXAMEN PREVIO AL CIERRE (HU-01)</span>
+            <span class="mono-meta">Lista preaprobada: 0 acciones (vacía por política)</span>
+          </div>
+          <div id="preChecksGrid" class="prechecks-grid"></div>
+        </div>
+      </section>
+
+      <!-- VISTA 2: DIAGNÓSTICO -->
+      <section class="view" id="view-diagnostico">
+        <div class="view-header">
+          <h1>Diagnóstico con evidencia</h1>
+          <span class="pill pill-neutral">DETERMINÍSTICO · SIN IA</span>
+        </div>
+
+        <div class="audience-grid" id="audienceGrid"></div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="section-tag">CAUSAS ORDENADAS</span>
+          </div>
+          <div id="causesList" class="stack-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="section-tag">CAUSAS DESCARTADAS</span>
+          </div>
+          <div id="discardedList" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- VISTA 3: CUADRE CONTABLE -->
+      <section class="view" id="view-cuadre">
+        <div class="view-header">
+          <h1>Cuadre contable exacto</h1>
+          <span class="pill" id="balanceStatusPill">—</span>
+        </div>
+
+        <div class="kpi-row" id="balanceKpis"></div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="section-tag">REFERENCIAS DESCUADRADAS</span>
+          </div>
+          <div id="unbalancedTableWrap"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="section-tag">CONSULTA DE RÉPLICA (SOLO LECTURA)</span>
+          </div>
+          <pre class="code-block" id="balanceSqlPreview"></pre>
+        </div>
+      </section>
+
+      <!-- VISTA 4: CORRECCIONES -->
+      <section class="view" id="view-correcciones">
+        <div class="view-header">
+          <h1>Correcciones firmadas (P08)</h1>
+          <span class="mono-meta">Nunca SQL libre ni texto de IA</span>
+        </div>
+        <div id="remediesList" class="stack-list"></div>
+      </section>
+
+      <!-- VISTA 5: APROBACIONES -->
+      <section class="view" id="view-aprobaciones">
+        <div class="view-header">
+          <h1>Aprobaciones y bitácora</h1>
+          <span class="mono-meta">Doble firma obligatoria (maker ≠ checker) cuando hay efecto contable</span>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="section-tag">SOLICITUDES PENDIENTES</span>
+          </div>
+          <div id="approvalsList" class="stack-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="section-tag">BITÁCORA ENCADENADA SHA-256</span>
+          </div>
+          <div id="auditTimeline" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- VISTA 6: FICHAS -->
+      <section class="view" id="view-fichas">
+        <div class="view-header">
+          <h1>Fichas de programas críticos</h1>
+          <span class="mono-meta">5 programas iniciales · Flexcube / Oracle</span>
+        </div>
+        <div id="programsGrid" class="programs-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "nota": "Escenarios sintéticos de cierre nocturno (sin datos reales de ningún banco).",
+    "meta_apertura": "06:00",
+    "inicio_cierre": "23:30"
+  },
+  "scenarios": [
+    {
+      "id": "SC-01",
+      "title": "SI Instrucciones · Descuadre parcial y bloqueo TX",
+      "date": "2026-12-29",
+      "severity": "ALTA",
+      "summary": "El programa SI_EXEC se detuvo a las 04:12 por bloqueo enqueue TX y dejó 1 asiento descuadrado ($1.420.000 COP).",
+      "current_time": "04:12",
+      "expected_opening": "06:12",
+      "target_opening": "06:00",
+      "margin_minutes": -12,
+      "failed_program": "SI_EXEC",
+      "replica_lag_seconds": 18,
+      "active_sessions": 2,
+      "db_cpu_pct": 68,
+      "tablespace_free_pct": 21.4,
+      "stats_regressed": false,
+      "blocking_session": {"sid": 418, "serial": 9021, "event": "enq: TX - row lock contention", "seconds_in_wait": 430},
+      "recent_changes": [
+        {"id": "CHG-9941", "object": "SIPKS_EXEC.PROC_AUTO_DEBIT", "age_hours": 14, "owner": "Equipo Pagos"}
+      ],
+      "stages": [
+        {"code": "PRE", "name": "Pre-cierre", "status": "OK", "time": "23:45", "duration_min": 15},
+        {"code": "CL", "name": "CL Préstamos", "status": "OK", "time": "01:20", "duration_min": 42},
+        {"code": "IC", "name": "IC Intereses", "status": "OK", "time": "02:45", "duration_min": 35},
+        {"code": "SI", "name": "SI Instrucciones", "status": "DETENIDO", "time": "04:12", "duration_min": 28},
+        {"code": "GL", "name": "GL Contabilidad", "status": "PENDIENTE", "time": "05:00", "duration_min": 30},
+        {"code": "EOD", "name": "Apertura", "status": "PENDIENTE", "time": "06:12", "duration_min": 12}
+      ],
+      "entries": [
+        {"trn_ref_no": "SI2612290001", "ac_branch": "001", "currency": "COP", "trn_dt": "2026-12-29", "drcr_ind": "D", "lcy_amount": "5800000.00"},
+        {"trn_ref_no": "SI2612290001", "ac_branch": "001", "currency": "COP", "trn_dt": "2026-12-29", "drcr_ind": "C", "lcy_amount": "5800000.00"},
+        {"trn_ref_no": "SI2612290042", "ac_branch": "004", "currency": "COP", "trn_dt": "2026-12-29", "drcr_ind": "D", "lcy_amount": "4220000.00"},
+        {"trn_ref_no": "SI2612290042", "ac_branch": "004", "currency": "COP", "trn_dt": "2026-12-29", "drcr_ind": "C", "lcy_amount": "2800000.00"},
+        {"trn_ref_no": "CL2612290108", "ac_branch": "001", "currency": "COP", "trn_dt": "2026-12-29", "drcr_ind": "D", "lcy_amount": "9150000.00"},
+        {"trn_ref_no": "CL2612290108", "ac_branch": "001", "currency": "COP", "trn_dt": "2026-12-29", "drcr_ind": "C", "lcy_amount": "9150000.00"}
+      ],
+      "expected_gl_total": "19170000.00",
+      "actual_gl_total": "17750000.00",
+      "partial_contracts": ["CTR-SI-004291"],
+      "duplicate_refs": [],
+      "contracts_without_entries": [],
+      "recommended_template": "TPL-03",
+      "pre_checks": [
+        {"name": "Espacio tablespace", "status": "OK", "detail": "21,4 % libre (umbral > 12 %)", "owner": "DBA"},
+        {"name": "Estadísticas Oracle", "status": "OK", "detail": "Plan estable en últimas 14 noches", "owner": "DBA"},
+        {"name": "Bloqueos previos", "status": "ALERTA", "detail": "Sesión 418 retiene TX en tabla de instrucciones", "owner": "DBA"},
+        {"name": "Cambios recientes", "status": "ALERTA", "detail": "CHG-9941 desplegado hace 14 h en SIPKS_EXEC", "owner": "Cambios"},
+        {"name": "Calendario / quincena", "status": "OK", "detail": "Día hábil estándar (no fin de mes)", "owner": "Operación"}
+      ]
+    },
+    {
+      "id": "SC-02",
+      "title": "IC Intereses · Estadísticas regresadas, cuadre exacto",
+      "date": "2026-12-28",
+      "severity": "MEDIA",
+      "summary": "IC_LIQD corre 3,4 veces más lento por regresión de estadísticas Oracle, pero todos los asientos cuadran exactos ($0 COP).",
+      "current_time": "03:05",
+      "expected_opening": "05:42",
+      "target_opening": "06:00",
+      "margin_minutes": 18,
+      "failed_program": "IC_LIQD",
+      "replica_lag_seconds": 12,
+      "active_sessions": 0,
+      "db_cpu_pct": 89,
+      "tablespace_free_pct": 28.0,
+      "stats_regressed": true,
+      "blocking_session": null,
+      "recent_changes": [],
+      "stages": [
+        {"code": "PRE", "name": "Pre-cierre", "status": "OK", "time": "23:45", "duration_min": 14},
+        {"code": "CL", "name": "CL Préstamos", "status": "OK", "time": "01:12", "duration_min": 39},
+        {"code": "IC", "name": "IC Intereses", "status": "LENTO", "time": "03:05", "duration_min": 78},
+        {"code": "SI", "name": "SI Instrucciones", "status": "PENDIENTE", "time": "04:10", "duration_min": 28},
+        {"code": "GL", "name": "GL Contabilidad", "status": "PENDIENTE", "time": "04:50", "duration_min": 30},
+        {"code": "EOD", "name": "Apertura", "status": "PENDIENTE", "time": "05:42", "duration_min": 12}
+      ],
+      "entries": [
+        {"trn_ref_no": "IC2612280011", "ac_branch": "001", "currency": "COP", "trn_dt": "2026-12-28", "drcr_ind": "D", "lcy_amount": "12450000.00"},
+        {"trn_ref_no": "IC2612280011", "ac_branch": "001", "currency": "COP", "trn_dt": "2026-12-28", "drcr_ind": "C", "lcy_amount": "12450000.00"},
+        {"trn_ref_no": "IC2612280012", "ac_branch": "002", "currency": "COP", "trn_dt": "2026-12-28", "drcr_ind": "D", "lcy_amount": "8320000.00"},
+        {"trn_ref_no": "IC2612280012", "ac_branch": "002", "currency": "COP", "trn_dt": "2026-12-28", "drcr_ind": "C", "lcy_amount": "8320000.00"}
+      ],
+      "expected_gl_total": "20770000.00",
+      "actual_gl_total": "20770000.00",
+      "partial_contracts": [],
+      "duplicate_refs": [],
+      "contracts_without_entries": [],
+      "recommended_template": "TPL-01",
+      "pre_checks": [
+        {"name": "Espacio tablespace", "status": "OK", "detail": "28,0 % libre", "owner": "DBA"},
+        {"name": "Estadísticas Oracle", "status": "ALERTA", "detail": "Plan cambió de INDEX RANGE SCAN a FULL TABLE SCAN", "owner": "DBA"},
+        {"name": "Bloqueos previos", "status": "OK", "detail": "0 sesiones bloqueantes", "owner": "DBA"},
+        {"name": "Cambios recientes", "status": "OK", "detail": "Sin despliegues en las últimas 72 h", "owner": "Cambios"},
+        {"name": "Calendario / quincena", "status": "OK", "detail": "Día hábil estándar", "owner": "Operación"}
+      ]
+    },
+    {
+      "id": "SC-03",
+      "title": "CL Préstamos · Espacio tablespace bajo (sin prueba por réplica atrasada)",
+      "date": "2026-12-27",
+      "severity": "ALTA",
+      "summary": "El tablespace de datos está al 3,8 % libre y la réplica de consulta tiene 240 s de retraso, por lo que no se puede certificar reinicio.",
+      "current_time": "01:55",
+      "expected_opening": "06:35",
+      "target_opening": "06:00",
+      "margin_minutes": -35,
+      "failed_program": "CL_ACCR",
+      "replica_lag_seconds": 240,
+      "active_sessions": 0,
+      "db_cpu_pct": 54,
+      "tablespace_free_pct": 3.8,
+      "stats_regressed": false,
+      "blocking_session": null,
+      "recent_changes": [],
+      "stages": [
+        {"code": "PRE", "name": "Pre-cierre", "status": "OK", "time": "23:45", "duration_min": 15},
+        {"code": "CL", "name": "CL Préstamos", "status": "DETENIDO", "time": "01:55", "duration_min": 42},
+        {"code": "IC", "name": "IC Intereses", "status": "PENDIENTE", "time": "03:00", "duration_min": 35},
+        {"code": "SI", "name": "SI Instrucciones", "status": "PENDIENTE", "time": "04:15", "duration_min": 28},
+        {"code": "GL", "name": "GL Contabilidad", "status": "PENDIENTE", "time": "05:10", "duration_min": 30},
+        {"code": "EOD", "name": "Apertura", "status": "PENDIENTE", "time": "06:35", "duration_min": 12}
+      ],
+      "entries": [
+        {"trn_ref_no": "CL2612270005", "ac_branch": "001", "currency": "COP", "trn_dt": "2026-12-27", "drcr_ind": "D", "lcy_amount": "7100000.00"},
+        {"trn_ref_no": "CL2612270005", "ac_branch": "001", "currency": "COP", "trn_dt": "2026-12-27", "drcr_ind": "C", "lcy_amount": "7100000.00"}
+      ],
+      "expected_gl_total": "7100000.00",
+      "actual_gl_total": "7100000.00",
+      "partial_contracts": [],
+      "duplicate_refs": [],
+      "contracts_without_entries": [],
+      "recommended_template": "TPL-02",
+      "pre_checks": [
+        {"name": "Espacio tablespace", "status": "ALERTA", "detail": "3,8 % libre (crítico < 5 %)", "owner": "DBA"},
+        {"name": "Estadísticas Oracle", "status": "OK", "detail": "Estadísticas vigentes", "owner": "DBA"},
+        {"name": "Bloqueos previos", "status": "OK", "detail": "0 sesiones bloqueantes", "owner": "DBA"},
+        {"name": "Cambios recientes", "status": "OK", "detail": "Sin despliegues recientes", "owner": "Cambios"},
+        {"name": "Retraso de réplica", "status": "ALERTA", "detail": "240 s de lag (máximo permitido: 60 s)", "owner": "Infraestructura"}
+      ]
+    },
+    {
+      "id": "SC-04",
+      "title": "Noche normal · Apertura con margen positivo",
+      "date": "2026-12-26",
+      "severity": "BAJA",
+      "summary": "Todas las etapas completaron dentro del tiempo esperado y el cuadre contable está en $0,00 COP de diferencia.",
+      "current_time": "05:24",
+      "expected_opening": "05:36",
+      "target_opening": "06:00",
+      "margin_minutes": 24,
+      "failed_program": null,
+      "replica_lag_seconds": 8,
+      "active_sessions": 0,
+      "db_cpu_pct": 34,
+      "tablespace_free_pct": 31.2,
+      "stats_regressed": false,
+      "blocking_session": null,
+      "recent_changes": [],
+      "stages": [
+        {"code": "PRE", "name": "Pre-cierre", "status": "OK", "time": "23:45", "duration_min": 14},
+        {"code": "CL", "name": "CL Préstamos", "status": "OK", "time": "01:08", "duration_min": 38},
+        {"code": "IC", "name": "IC Intereses", "status": "OK", "time": "02:32", "duration_min": 32},
+        {"code": "SI", "name": "SI Instrucciones", "status": "OK", "time": "03:45", "duration_min": 26},
+        {"code": "GL", "name": "GL Contabilidad", "status": "OK", "time": "05:24", "duration_min": 29},
+        {"code": "EOD", "name": "Apertura", "status": "LISTO", "time": "05:36", "duration_min": 12}
+      ],
+      "entries": [
+        {"trn_ref_no": "GL2612260001", "ac_branch": "001", "currency": "COP", "trn_dt": "2026-12-26", "drcr_ind": "D", "lcy_amount": "15000000.00"},
+        {"trn_ref_no": "GL2612260001", "ac_branch": "001", "currency": "COP", "trn_dt": "2026-12-26", "drcr_ind": "C", "lcy_amount": "15000000.00"}
+      ],
+      "expected_gl_total": "15000000.00",
+      "actual_gl_total": "15000000.00",
+      "partial_contracts": [],
+      "duplicate_refs": [],
+      "contracts_without_entries": [],
+      "recommended_template": null,
+      "pre_checks": [
+        {"name": "Espacio tablespace", "status": "OK", "detail": "31,2 % libre", "owner": "DBA"},
+        {"name": "Estadísticas Oracle", "status": "OK", "detail": "Estadísticas vigentes", "owner": "DBA"},
+        {"name": "Bloqueos previos", "status": "OK", "detail": "0 sesiones bloqueantes", "owner": "DBA"},
+        {"name": "Cambios recientes", "status": "OK", "detail": "Sin despliegues recientes", "owner": "Cambios"},
+        {"name": "Calendario / quincena", "status": "OK", "detail": "Día hábil estándar", "owner": "Operación"}
+      ]
+    }
+  ]
+}
