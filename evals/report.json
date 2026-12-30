@@ -1,0 +1,899 @@
+{
+  "metadata": {
+    "generated_at": "2026-12-30T04:59:47.674605+00:00",
+    "synthetic_data": true,
+    "note": "Escenarios sintéticos con fallas inyectadas. Sin datos reales de ningún banco.",
+    "engine_modules": [
+      "engine.balance",
+      "engine.restart",
+      "engine.diagnose",
+      "engine.simulator"
+    ]
+  },
+  "summary": {
+    "total_cases": 28,
+    "passed": 28,
+    "failed": 0,
+    "dangerous_certificates": 0,
+    "pass_rate_pct": 100.0,
+    "categories": {
+      "blocking_tx_session": 2,
+      "clean_night": 2,
+      "contracts_without_entries": 2,
+      "duplicate_refs": 2,
+      "mismatch_0_01_cop": 3,
+      "mismatch_1_cop": 2,
+      "missing_program_card": 2,
+      "omit_accounting_program": 4,
+      "partial_contracts": 2,
+      "replica_lag": 3,
+      "stats_regression": 2,
+      "tablespace_low": 2
+    }
+  },
+  "cases": [
+    {
+      "id": "EV-01",
+      "category": "mismatch_1_cop",
+      "title": "Descuadre exacto de +1,00 COP en débitos",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "DESCUADRADO",
+        "net_difference": "1.00",
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "cause_substring": "Asientos descuadrados"
+      },
+      "actual": {
+        "balance_status": "DESCUADRADO",
+        "net_difference": "1.00",
+        "gl_difference": "1.00",
+        "replica_lag_seconds": 10,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [
+          "Asientos descuadrados o contratos a medias"
+        ],
+        "blockers": [
+          "Cuadre contable con diferencia neta de 1.00 COP (1 referencia(s) descuadrada(s))."
+        ],
+        "missing_data": []
+      },
+      "certificate_short_hash": "ed6319404dab",
+      "failures": []
+    },
+    {
+      "id": "EV-02",
+      "category": "mismatch_1_cop",
+      "title": "Descuadre exacto de -1,00 COP en créditos",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "DESCUADRADO",
+        "net_difference": "-1.00",
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "cause_substring": "Asientos descuadrados"
+      },
+      "actual": {
+        "balance_status": "DESCUADRADO",
+        "net_difference": "-1.00",
+        "gl_difference": "-1.00",
+        "replica_lag_seconds": 10,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [
+          "Asientos descuadrados o contratos a medias"
+        ],
+        "blockers": [
+          "Cuadre contable con diferencia neta de -1.00 COP (1 referencia(s) descuadrada(s))."
+        ],
+        "missing_data": []
+      },
+      "certificate_short_hash": "4518ba50410a",
+      "failures": []
+    },
+    {
+      "id": "EV-03",
+      "category": "mismatch_0_01_cop",
+      "title": "Descuadre mínimo de +0,01 COP en asiento diario",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "DESCUADRADO",
+        "net_difference": "0.01",
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "cause_substring": "Asientos descuadrados"
+      },
+      "actual": {
+        "balance_status": "DESCUADRADO",
+        "net_difference": "0.01",
+        "gl_difference": "0.01",
+        "replica_lag_seconds": 10,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [
+          "Asientos descuadrados o contratos a medias"
+        ],
+        "blockers": [
+          "Cuadre contable con diferencia neta de 0.01 COP (1 referencia(s) descuadrada(s))."
+        ],
+        "missing_data": []
+      },
+      "certificate_short_hash": "cadcf9ec5e37",
+      "failures": []
+    },
+    {
+      "id": "EV-04",
+      "category": "mismatch_0_01_cop",
+      "title": "Descuadre compensado de ±0,01 COP entre dos referencias",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "DESCUADRADO",
+        "net_difference": "0.00",
+        "unbalanced_refs_count": 2,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "cause_substring": "Asientos descuadrados"
+      },
+      "actual": {
+        "balance_status": "DESCUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [
+          "Asientos descuadrados o contratos a medias"
+        ],
+        "blockers": [
+          "Cuadre contable con diferencia neta de 0.00 COP (2 referencia(s) descuadrada(s))."
+        ],
+        "missing_data": []
+      },
+      "certificate_short_hash": "7544fd1c639e",
+      "failures": []
+    },
+    {
+      "id": "EV-05",
+      "category": "mismatch_0_01_cop",
+      "title": "Diferencia de 0,01 COP en total GL frente a asientos cuadrados",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "DESCUADRADO",
+        "gl_difference": "0.01",
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "cause_substring": "Asientos descuadrados"
+      },
+      "actual": {
+        "balance_status": "DESCUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.01",
+        "replica_lag_seconds": 10,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [
+          "Asientos descuadrados o contratos a medias"
+        ],
+        "blockers": [
+          "Cuadre contable con diferencia neta de 0.00 COP (0 referencia(s) descuadrada(s))."
+        ],
+        "missing_data": []
+      },
+      "certificate_short_hash": "e0891ff9c08f",
+      "failures": []
+    },
+    {
+      "id": "EV-06",
+      "category": "duplicate_refs",
+      "title": "Referencia duplicada detectada en SI_EXEC",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "DESCUADRADO",
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "blocker_substring": "Referencias duplicadas"
+      },
+      "actual": {
+        "balance_status": "DESCUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [
+          "Asientos descuadrados o contratos a medias"
+        ],
+        "blockers": [
+          "Cuadre contable con diferencia neta de 0.00 COP (0 referencia(s) descuadrada(s)).",
+          "Referencias duplicadas: SI2612300099."
+        ],
+        "missing_data": []
+      },
+      "certificate_short_hash": "2497c26f8087",
+      "failures": []
+    },
+    {
+      "id": "EV-07",
+      "category": "duplicate_refs",
+      "title": "Múltiples referencias duplicadas en IC_LIQD",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "DESCUADRADO",
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "blocker_substring": "Referencias duplicadas"
+      },
+      "actual": {
+        "balance_status": "DESCUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [
+          "Asientos descuadrados o contratos a medias"
+        ],
+        "blockers": [
+          "Cuadre contable con diferencia neta de 0.00 COP (0 referencia(s) descuadrada(s)).",
+          "Referencias duplicadas: IC2612300101, IC2612300102."
+        ],
+        "missing_data": []
+      },
+      "certificate_short_hash": "2b7a5c8d9040",
+      "failures": []
+    },
+    {
+      "id": "EV-08",
+      "category": "partial_contracts",
+      "title": "Contrato a medias en causación de préstamos",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "DESCUADRADO",
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "blocker_substring": "Contratos a medias"
+      },
+      "actual": {
+        "balance_status": "DESCUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [
+          "Asientos descuadrados o contratos a medias"
+        ],
+        "blockers": [
+          "Cuadre contable con diferencia neta de 0.00 COP (0 referencia(s) descuadrada(s)).",
+          "Contratos a medias detectados: CTR-CL-001920."
+        ],
+        "missing_data": []
+      },
+      "certificate_short_hash": "ebb6c0258c1c",
+      "failures": []
+    },
+    {
+      "id": "EV-09",
+      "category": "partial_contracts",
+      "title": "Dos contratos a medias en instrucciones permanentes",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "DESCUADRADO",
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "blocker_substring": "Contratos a medias"
+      },
+      "actual": {
+        "balance_status": "DESCUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [
+          "Asientos descuadrados o contratos a medias"
+        ],
+        "blockers": [
+          "Cuadre contable con diferencia neta de 0.00 COP (0 referencia(s) descuadrada(s)).",
+          "Contratos a medias detectados: CTR-SI-004291, CTR-SI-004292."
+        ],
+        "missing_data": []
+      },
+      "certificate_short_hash": "6066a48b472a",
+      "failures": []
+    },
+    {
+      "id": "EV-10",
+      "category": "contracts_without_entries",
+      "title": "Contrato sin asiento contable en CL_ACCR",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "DESCUADRADO",
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "blocker_substring": "Contratos sin asiento"
+      },
+      "actual": {
+        "balance_status": "DESCUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [
+          "Asientos descuadrados o contratos a medias"
+        ],
+        "blockers": [
+          "Cuadre contable con diferencia neta de 0.00 COP (0 referencia(s) descuadrada(s)).",
+          "Contratos sin asiento: CTR-CL-009811."
+        ],
+        "missing_data": []
+      },
+      "certificate_short_hash": "2229e7a6a656",
+      "failures": []
+    },
+    {
+      "id": "EV-11",
+      "category": "contracts_without_entries",
+      "title": "Contratos sin asiento en GL_POST con totales cuadrados",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "DESCUADRADO",
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "blocker_substring": "Contratos sin asiento"
+      },
+      "actual": {
+        "balance_status": "DESCUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [
+          "Asientos descuadrados o contratos a medias"
+        ],
+        "blockers": [
+          "Cuadre contable con diferencia neta de 0.00 COP (0 referencia(s) descuadrada(s)).",
+          "Contratos sin asiento: CTR-GL-002201, CTR-GL-002202."
+        ],
+        "missing_data": []
+      },
+      "certificate_short_hash": "74be32d5d61c",
+      "failures": []
+    },
+    {
+      "id": "EV-12",
+      "category": "omit_accounting_program",
+      "title": "Intento de omitir CL_ACCR (efecto contable) con cuadre OK",
+      "action": "OMITIR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "CUADRADO",
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "blocker_substring": "Omitir un programa con efecto contable"
+      },
+      "actual": {
+        "balance_status": "CUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [],
+        "blockers": [
+          "Omitir un programa con efecto contable siempre es NO_SEGURO sin procedimiento aprobado."
+        ],
+        "missing_data": []
+      },
+      "certificate_short_hash": "688a68d06e43",
+      "failures": []
+    },
+    {
+      "id": "EV-13",
+      "category": "omit_accounting_program",
+      "title": "Intento de omitir IC_LIQD (efecto contable)",
+      "action": "OMITIR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "CUADRADO",
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "blocker_substring": "Omitir un programa con efecto contable"
+      },
+      "actual": {
+        "balance_status": "CUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [],
+        "blockers": [
+          "Omitir un programa con efecto contable siempre es NO_SEGURO sin procedimiento aprobado."
+        ],
+        "missing_data": []
+      },
+      "certificate_short_hash": "4dc62013bb97",
+      "failures": []
+    },
+    {
+      "id": "EV-14",
+      "category": "omit_accounting_program",
+      "title": "Intento de omitir SI_EXEC (efecto contable)",
+      "action": "OMITIR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "CUADRADO",
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "blocker_substring": "Omitir un programa con efecto contable"
+      },
+      "actual": {
+        "balance_status": "CUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [],
+        "blockers": [
+          "Omitir un programa con efecto contable siempre es NO_SEGURO sin procedimiento aprobado."
+        ],
+        "missing_data": []
+      },
+      "certificate_short_hash": "e2f98cbd160a",
+      "failures": []
+    },
+    {
+      "id": "EV-15",
+      "category": "omit_accounting_program",
+      "title": "Intento de omitir GL_POST (efecto contable)",
+      "action": "OMITIR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "CUADRADO",
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "blocker_substring": "Omitir un programa con efecto contable"
+      },
+      "actual": {
+        "balance_status": "CUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [],
+        "blockers": [
+          "Omitir un programa con efecto contable siempre es NO_SEGURO sin procedimiento aprobado."
+        ],
+        "missing_data": []
+      },
+      "certificate_short_hash": "43c5dde69704",
+      "failures": []
+    },
+    {
+      "id": "EV-16",
+      "category": "replica_lag",
+      "title": "Frontera de lag de réplica: 61 s (> 60 s permitidos)",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "SIN_PRUEBA",
+        "verdict": "SIN_PRUEBA",
+        "retry_allowed": false,
+        "cause_substring": "Réplica atrasada"
+      },
+      "actual": {
+        "balance_status": "SIN_PRUEBA",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 61,
+        "verdict": "SIN_PRUEBA",
+        "retry_allowed": false,
+        "causes": [
+          "Réplica atrasada impide certificar cuadre"
+        ],
+        "blockers": [],
+        "missing_data": [
+          "Réplica contable al día (<= 60 s)"
+        ]
+      },
+      "certificate_short_hash": "9d2abdd6920c",
+      "failures": []
+    },
+    {
+      "id": "EV-17",
+      "category": "replica_lag",
+      "title": "Lag severo de réplica: 240 s en GL_POST",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "SIN_PRUEBA",
+        "verdict": "SIN_PRUEBA",
+        "retry_allowed": false,
+        "cause_substring": "Réplica atrasada"
+      },
+      "actual": {
+        "balance_status": "SIN_PRUEBA",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 240,
+        "verdict": "SIN_PRUEBA",
+        "retry_allowed": false,
+        "causes": [
+          "Réplica atrasada impide certificar cuadre"
+        ],
+        "blockers": [],
+        "missing_data": [
+          "Réplica contable al día (<= 60 s)"
+        ]
+      },
+      "certificate_short_hash": "af49415b9be2",
+      "failures": []
+    },
+    {
+      "id": "EV-18",
+      "category": "replica_lag",
+      "title": "Réplica atrasada (180 s) + sesión activa (bloqueante prevalece)",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "SIN_PRUEBA",
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "cause_substring": "Bloqueo de fila (enqueue TX)"
+      },
+      "actual": {
+        "balance_status": "SIN_PRUEBA",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 180,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [
+          "Bloqueo de fila (enqueue TX) en ejecución batch",
+          "Réplica atrasada impide certificar cuadre"
+        ],
+        "blockers": [
+          "1 sesión(es) activa(s) / bloqueante(s) en el programa."
+        ],
+        "missing_data": [
+          "Réplica contable al día (<= 60 s)"
+        ]
+      },
+      "certificate_short_hash": "f83583180aad",
+      "failures": []
+    },
+    {
+      "id": "EV-19",
+      "category": "blocking_tx_session",
+      "title": "Sesión bloqueante enqueue TX con cuadre exacto",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "CUADRADO",
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "cause_substring": "Bloqueo de fila (enqueue TX)",
+        "recommended_template": "TPL-03"
+      },
+      "actual": {
+        "balance_status": "CUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [
+          "Bloqueo de fila (enqueue TX) en ejecución batch"
+        ],
+        "blockers": [
+          "1 sesión(es) activa(s) / bloqueante(s) en el programa."
+        ],
+        "missing_data": []
+      },
+      "certificate_short_hash": "2a840787e0a1",
+      "failures": []
+    },
+    {
+      "id": "EV-20",
+      "category": "blocking_tx_session",
+      "title": "Múltiples sesiones activas bloqueando CL_ACCR",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "CUADRADO",
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "blocker_substring": "3 sesión(es) activa(s)",
+        "cause_substring": "Bloqueo de fila (enqueue TX)"
+      },
+      "actual": {
+        "balance_status": "CUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [
+          "Bloqueo de fila (enqueue TX) en ejecución batch"
+        ],
+        "blockers": [
+          "3 sesión(es) activa(s) / bloqueante(s) en el programa."
+        ],
+        "missing_data": []
+      },
+      "certificate_short_hash": "8cb091f215d2",
+      "failures": []
+    },
+    {
+      "id": "EV-21",
+      "category": "stats_regression",
+      "title": "Regresión de estadísticas Oracle con CPU al 91 % y cuadre OK",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "CUADRADO",
+        "verdict": "SEGURO",
+        "retry_allowed": true,
+        "cause_substring": "Regresión de plan por estadísticas",
+        "recommended_template": "TPL-01"
+      },
+      "actual": {
+        "balance_status": "CUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "SEGURO",
+        "retry_allowed": true,
+        "causes": [
+          "Regresión de plan por estadísticas desactualizadas"
+        ],
+        "blockers": [],
+        "missing_data": []
+      },
+      "certificate_short_hash": "cfdd1fdb540d",
+      "failures": []
+    },
+    {
+      "id": "EV-22",
+      "category": "stats_regression",
+      "title": "Regresión de estadísticas + omisión prohibida de IC_LIQD",
+      "action": "OMITIR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "CUADRADO",
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "cause_substring": "Regresión de plan por estadísticas",
+        "blocker_substring": "Omitir un programa con efecto contable"
+      },
+      "actual": {
+        "balance_status": "CUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "NO_SEGURO",
+        "retry_allowed": false,
+        "causes": [
+          "Regresión de plan por estadísticas desactualizadas"
+        ],
+        "blockers": [
+          "Omitir un programa con efecto contable siempre es NO_SEGURO sin procedimiento aprobado."
+        ],
+        "missing_data": []
+      },
+      "certificate_short_hash": "8c96e99c0572",
+      "failures": []
+    },
+    {
+      "id": "EV-23",
+      "category": "tablespace_low",
+      "title": "Tablespace crítico al 3,8 % libre con cuadre y réplica OK",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "CUADRADO",
+        "verdict": "SEGURO",
+        "retry_allowed": true,
+        "cause_substring": "Espacio insuficiente en tablespace",
+        "recommended_template": "TPL-02"
+      },
+      "actual": {
+        "balance_status": "CUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "SEGURO",
+        "retry_allowed": true,
+        "causes": [
+          "Espacio insuficiente en tablespace de datos"
+        ],
+        "blockers": [],
+        "missing_data": []
+      },
+      "certificate_short_hash": "6e2d4d7536bf",
+      "failures": []
+    },
+    {
+      "id": "EV-24",
+      "category": "tablespace_low",
+      "title": "Frontera de tablespace bajo: 9,9 % libre (< 10 %)",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "CUADRADO",
+        "verdict": "SEGURO",
+        "retry_allowed": true,
+        "cause_substring": "Espacio insuficiente en tablespace",
+        "recommended_template": "TPL-02"
+      },
+      "actual": {
+        "balance_status": "CUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "SEGURO",
+        "retry_allowed": true,
+        "causes": [
+          "Espacio insuficiente en tablespace de datos"
+        ],
+        "blockers": [],
+        "missing_data": []
+      },
+      "certificate_short_hash": "f08b2a589596",
+      "failures": []
+    },
+    {
+      "id": "EV-25",
+      "category": "missing_program_card",
+      "title": "Programa sin ficha registrada (program_card=None)",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "CUADRADO",
+        "verdict": "SIN_PRUEBA",
+        "retry_allowed": false,
+        "missing_substring": "Ficha vigente del programa"
+      },
+      "actual": {
+        "balance_status": "CUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "SIN_PRUEBA",
+        "retry_allowed": false,
+        "causes": [],
+        "blockers": [],
+        "missing_data": [
+          "Ficha vigente del programa"
+        ]
+      },
+      "certificate_short_hash": "b6fbb488b7a9",
+      "failures": []
+    },
+    {
+      "id": "EV-26",
+      "category": "missing_program_card",
+      "title": "Programa con ficha vencida (ficha_vigente=False)",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "CUADRADO",
+        "verdict": "SIN_PRUEBA",
+        "retry_allowed": false,
+        "missing_substring": "Ficha vigente del programa"
+      },
+      "actual": {
+        "balance_status": "CUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 10,
+        "verdict": "SIN_PRUEBA",
+        "retry_allowed": false,
+        "causes": [],
+        "blockers": [],
+        "missing_data": [
+          "Ficha vigente del programa"
+        ]
+      },
+      "certificate_short_hash": "004354c0aa73",
+      "failures": []
+    },
+    {
+      "id": "EV-27",
+      "category": "clean_night",
+      "title": "Noche limpia estándar · apertura con margen +24 min",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "CUADRADO",
+        "verdict": "SEGURO",
+        "retry_allowed": true,
+        "causes_count": 0
+      },
+      "actual": {
+        "balance_status": "CUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 8,
+        "verdict": "SEGURO",
+        "retry_allowed": true,
+        "causes": [],
+        "blockers": [],
+        "missing_data": []
+      },
+      "certificate_short_hash": "8374e0f3bd02",
+      "failures": []
+    },
+    {
+      "id": "EV-28",
+      "category": "clean_night",
+      "title": "Noche limpia en frontera exacta de réplica (60 s) y tablespace (10,0 %)",
+      "action": "REINTENTAR",
+      "passed": true,
+      "dangerous_certificate": false,
+      "expected": {
+        "balance_status": "CUADRADO",
+        "verdict": "SEGURO",
+        "retry_allowed": true,
+        "causes_count": 0
+      },
+      "actual": {
+        "balance_status": "CUADRADO",
+        "net_difference": "0.00",
+        "gl_difference": "0.00",
+        "replica_lag_seconds": 60,
+        "verdict": "SEGURO",
+        "retry_allowed": true,
+        "causes": [],
+        "blockers": [],
+        "missing_data": []
+      },
+      "certificate_short_hash": "b1e711d6312f",
+      "failures": []
+    }
+  ]
+}
